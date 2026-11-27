@@ -4,7 +4,7 @@ import SwiftUI
 struct AOVSkinMergerApp: App {
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            AKIRootTabsView()
         }
     }
 }
