@@ -37,7 +37,7 @@ enum AoVSourceFileImporterError: LocalizedError {
         case .tooManyFiles(let limit):
             return "App nhận tối đa \(limit) gói MOD trong một lần ghép. Hãy xóa bớt file rồi chọn lại."
         case .invalidFileType(let name):
-            return "\(name): chỉ nhận file .zip hoặc .3105."
+            return "\(name): chỉ nhận file .zip."
         case .emptyFile(let name):
             return "\(name): file rỗng hoặc chưa tải hoàn tất từ Files/iCloud."
         case .notRegularFile(let name):
