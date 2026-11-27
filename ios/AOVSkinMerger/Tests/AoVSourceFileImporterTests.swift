@@ -56,22 +56,20 @@ final class AoVSourceFileImporterTests: XCTestCase {
         XCTAssertTrue(FileManager.default.fileExists(atPath: source.path))
     }
 
-    func testCopies3105ArchiveIntoAppFolderAndPreservesOriginalName() throws {
+    func testRejectsUnsupportedLegacyExtension() throws {
         let root = try temporaryDirectory()
         defer { try? FileManager.default.removeItem(at: root) }
 
-        let source = root.appendingPathComponent("legacy-skin.3105")
+        let source = root.appendingPathComponent("legacy-skin.mod")
         let appFolder = root.appendingPathComponent("Documents/SourceArchives", isDirectory: true)
-        let payload = Data([0x50, 0x4B, 0x03, 0x04, 9, 8, 7, 6])
-        try payload.write(to: source)
+        try Data([0x50, 0x4B, 0x03, 0x04, 9, 8, 7, 6]).write(to: source)
 
         let report = try AoVSourceFileImporter.copy([source], into: appFolder)
 
-        XCTAssertEqual(report.importedURLs.count, 1)
-        XCTAssertTrue(report.errors.isEmpty)
-        XCTAssertTrue(report.importedURLs[0].lastPathComponent.hasSuffix("-legacy-skin.3105"))
-        XCTAssertEqual(try Data(contentsOf: report.importedURLs[0]), payload)
-        XCTAssertEqual(report.totalBytes, UInt64(payload.count))
+        XCTAssertTrue(report.importedURLs.isEmpty)
+        XCTAssertEqual(report.errors.count, 1)
+        XCTAssertTrue(report.errors[0].contains("chỉ nhận file .zip"))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: appFolder.path))
     }
 
     func testRejectsMoreThanTenFilesBeforeCopying() throws {
