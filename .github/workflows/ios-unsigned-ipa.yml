@@ -1,6 +1,12 @@
 name: Build iOS unsigned IPA
 
 on:
+  push:
+    branches:
+      - aki-ios-clean-rebuild
+    paths:
+      - 'ios/AOVSkinMerger/**'
+      - '.github/workflows/ios-unsigned-ipa.yml'
   pull_request:
     branches:
       - feat/multi-actor-aov-archive-merge
@@ -77,21 +83,21 @@ jobs:
         run: |
           xcodebuild -showsdks | grep -F "Simulator - iOS 26.5"
 
-      - name: Compile iOS Simulator test bundle
+      - name: Run iOS Simulator unit tests
         working-directory: ios/AOVSkinMerger
         run: >-
-          xcodebuild build-for-testing
+          xcodebuild test
           -project AOVSkinMerger.xcodeproj
           -scheme AOVSkinMerger
-          -destination 'generic/platform=iOS Simulator'
+          -destination 'platform=iOS Simulator,name=iPhone 17 Pro'
           -derivedDataPath "$RUNNER_TEMP/AOVTestDerivedData"
           CODE_SIGNING_ALLOWED=NO
 
-      - name: Verify iOS 15 minimum deployment target
+      - name: Verify iOS 17 minimum deployment target
         working-directory: ios/AOVSkinMerger
         run: |
           xcodebuild -showBuildSettings -project AOVSkinMerger.xcodeproj -scheme AOVSkinMerger \
-            | grep -F "IPHONEOS_DEPLOYMENT_TARGET = 15.0"
+            | grep -F "IPHONEOS_DEPLOYMENT_TARGET = 17.0"
 
       - name: Build unsigned iOS device app
         working-directory: ios/AOVSkinMerger
@@ -126,16 +132,16 @@ jobs:
           APP_INFO="$PACKAGE_DIR/Payload/AOVSkinMerger.app/Info.plist"
           test -s "$APP_INFO"
           test -x "$APP_PATH/AOVSkinMerger"
-          test "$(plutil -extract CFBundleIdentifier raw "$APP_INFO")" = "com.aki.aovskinmerger"
-          test "$(plutil -extract CFBundleShortVersionString raw "$APP_INFO")" = "0.5.3"
-          test "$(plutil -extract MinimumOSVersion raw "$APP_INFO")" = "15.0"
+          test "$(plutil -extract CFBundleIdentifier raw "$APP_INFO")" = "com.aki.aovskin"
+          test "$(plutil -extract CFBundleShortVersionString raw "$APP_INFO")" = "1.0.0"
+          test "$(plutil -extract MinimumOSVersion raw "$APP_INFO")" = "17.0"
           lipo -archs "$APP_PATH/AOVSkinMerger" | grep -qw arm64
           shasum -a 256 "$IPA_PATH"
 
       - name: Upload IPA artifact
         uses: actions/upload-artifact@v4
         with:
-          name: AKI-AOV-SKIN-0.5.3-iOS-26.5-IPA
+          name: AKI-AOV-SKIN-1.0.0-iOS-26.5-IPA
           path: AKI AOV SKIN.ipa
           if-no-files-found: error
           retention-days: 14
