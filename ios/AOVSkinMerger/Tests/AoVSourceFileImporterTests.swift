@@ -37,6 +37,25 @@ final class AoVSourceFileImporterTests: XCTestCase {
         XCTAssertEqual(report.totalBytes, UInt64(payload.count))
     }
 
+    func testCopiesFiveMegabyteZipIntoAppFolder() throws {
+        let root = try temporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: root) }
+
+        let source = root.appendingPathComponent("five-megabyte.zip")
+        let appFolder = root.appendingPathComponent("Documents/SourceArchives", isDirectory: true)
+        var payload = Data(repeating: 0x41, count: 5 * 1024 * 1024)
+        payload.replaceSubrange(0..<4, with: [0x50, 0x4B, 0x03, 0x04])
+        try payload.write(to: source)
+
+        let report = try AoVSourceFileImporter.copy([source], into: appFolder)
+
+        XCTAssertEqual(report.importedURLs.count, 1)
+        XCTAssertTrue(report.errors.isEmpty)
+        XCTAssertEqual(report.totalBytes, UInt64(payload.count))
+        XCTAssertEqual(try Data(contentsOf: report.importedURLs[0]), payload)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: source.path))
+    }
+
     func testCopies3105ArchiveIntoAppFolderAndPreservesOriginalName() throws {
         let root = try temporaryDirectory()
         defer { try? FileManager.default.removeItem(at: root) }
