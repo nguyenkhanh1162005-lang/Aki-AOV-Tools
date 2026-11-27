@@ -102,7 +102,7 @@ enum AoVSourceFileImporter {
         into folder: URL,
         currentTotalBytes: UInt64
     ) throws -> (url: URL, totalBytes: UInt64) {
-        guard ["zip", "3105"].contains(source.pathExtension.lowercased()) else {
+        guard source.pathExtension.lowercased() == "zip" else {
             throw AoVSourceFileImporterError.invalidFileType(source.lastPathComponent)
         }
 
