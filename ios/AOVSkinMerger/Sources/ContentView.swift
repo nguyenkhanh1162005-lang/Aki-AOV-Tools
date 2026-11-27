@@ -47,7 +47,7 @@ struct ContentView: View {
     private var allowedImportContentTypes: [UTType] {
         // Files providers (including Chrome's Downloads provider) may expose a ZIP
         // with a generic data content type. Accept data at the picker boundary and
-        // enforce the .zip/.3105 extension in AoVSourceFileImporter.copy().
+        // Enforce the .zip extension in AoVSourceFileImporter.copy().
         if importPurpose == .remakeBase {
             return [.zip]
         }
@@ -79,13 +79,13 @@ struct ContentView: View {
                         quickStatus
                         VStack(alignment: .leading, spacing: 12) {
                             Label("Nguồn MOD", systemImage: "doc.zipper").font(.headline)
-                            Text("Chọn nhiều gói ZIP. Gói .3105 phải là ZIP-compatible để bộ phân tích đọc được; file gốc được giữ trên iPhone, không tải lên máy chủ.")
+                            Text("Chọn nhiều gói MOD dạng ZIP. File gốc được giữ trên iPhone, không tải lên máy chủ.")
                                 .font(.footnote).foregroundColor(.secondary)
                             Button { importPurpose = .merger; isImporting = true } label: {
                                 HStack {
                                     if isCopyingFiles { ProgressView() }
                                     Label(
-                                        isCopyingFiles ? "Đang nhập gói vào iPhone…" : "Chọn ZIP / .3105",
+                                        isCopyingFiles ? "Đang nhập gói vào iPhone…" : "Chọn ZIP MOD",
                                         systemImage: isCopyingFiles ? "arrow.down.doc" : "plus.circle.fill"
                                     )
                                 }
@@ -1798,7 +1798,7 @@ struct ContentView: View {
                     return
                 }
                 guard urls[0].pathExtension.lowercased() == "zip" else {
-                    alertText = "RES nền phải là file .zip. File .3105 chỉ được chọn trong danh sách MOD cũ."
+                    alertText = "RES nền phải là file .zip."
                     showAlert = true
                     return
                 }
@@ -1827,7 +1827,7 @@ struct ContentView: View {
             guard existingCount + urls.count <= limit else {
                 alertText = purpose == .remakeBase
                     ? "Chỉ chọn một ZIP RES nền."
-                    : "App nhận tối đa 10 gói ZIP/.3105 trong danh sách này. Hãy xóa bớt gói rồi chọn lại."
+                    : "App nhận tối đa 10 gói ZIP trong danh sách này. Hãy xóa bớt gói rồi chọn lại."
                 showAlert = true
                 return
             }
