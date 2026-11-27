@@ -10,6 +10,7 @@ private enum ZIPImportPurpose: Equatable {
 
 struct ContentView: View {
     @Environment(\.openURL) private var openURL
+    @EnvironmentObject private var appState: AKIAppState
     @State private var isImporting = false
     @State private var importPurpose: ZIPImportPurpose = .merger
     @State private var isCopyingFiles = false
@@ -78,7 +79,7 @@ struct ContentView: View {
                         quickStatus
                         VStack(alignment: .leading, spacing: 12) {
                             Label("Nguồn MOD", systemImage: "doc.zipper").font(.headline)
-                            Text("Chọn nhiều gói ZIP hoặc .3105. Gói .3105 phải là ZIP-compatible để bộ phân tích đọc được; file gốc được giữ trên iPhone, không tải lên máy chủ.")
+                            Text("Chọn nhiều gói ZIP. Gói .3105 phải là ZIP-compatible để bộ phân tích đọc được; file gốc được giữ trên iPhone, không tải lên máy chủ.")
                                 .font(.footnote).foregroundColor(.secondary)
                             Button { importPurpose = .merger; isImporting = true } label: {
                                 HStack {
@@ -219,6 +220,11 @@ struct ContentView: View {
             .onOpenURL { url in
                 importFiles(.success([url]))
             }
+            .onChange(of: appState.pendingMergeImports) { urls in
+                guard !urls.isEmpty else { return }
+                importFiles(.success(urls))
+                appState.pendingMergeImports = []
+            }
             .fullScreenCover(isPresented: $isImporting) {
                 AoVDocumentPicker(
                     allowedContentTypes: allowedImportContentTypes,
@@ -282,7 +288,7 @@ struct ContentView: View {
                 importPurpose = .legacyMods
                 isImporting = true
             } label: {
-                Label("Thêm MOD cũ (tối đa 10 gói ZIP/.3105)", systemImage: "doc.zipper")
+                Label("Thêm MOD cũ (tối đa 10 gói ZIP)", systemImage: "doc.zipper")
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             .buttonStyle(AKISecondaryButtonStyle())
