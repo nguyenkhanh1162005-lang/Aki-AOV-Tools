@@ -44,11 +44,13 @@ struct ContentView: View {
     @State private var operationHistory: [AKIOperationHistoryEntry] = []
 
     private var allowedImportContentTypes: [UTType] {
-        let zipType = UTType(filenameExtension: "zip") ?? .zip
-        guard importPurpose != .remakeBase else { return [zipType] }
-        let modType = UTType("com.aki.aovskinmerger.modarchive") ??
-            UTType(filenameExtension: "3105", conformingTo: .zip) ?? .zip
-        return [zipType, modType]
+        // Files providers (including Chrome's Downloads provider) may expose a ZIP
+        // with a generic data content type. Accept data at the picker boundary and
+        // enforce the .zip/.3105 extension in AoVSourceFileImporter.copy().
+        if importPurpose == .remakeBase {
+            return [.zip]
+        }
+        return [.zip, .data]
     }
 
     var body: some View {
@@ -217,12 +219,22 @@ struct ContentView: View {
             .onOpenURL { url in
                 importFiles(.success([url]))
             }
-            .fileImporter(
-                isPresented: $isImporting,
-                allowedContentTypes: allowedImportContentTypes,
-                allowsMultipleSelection: true
-            ) { result in
-                importFiles(result, purpose: importPurpose)
+            .fullScreenCover(isPresented: $isImporting) {
+                AoVDocumentPicker(
+                    allowedContentTypes: allowedImportContentTypes,
+                    allowsMultipleSelection: true,
+                    onPick: { result in
+                        // Snapshot the mode and acquire security-scoped access
+                        // synchronously before iOS releases the provider grant.
+                        let purpose = importPurpose
+                        isImporting = false
+                        importFiles(result, purpose: purpose)
+                    },
+                    onCancel: {
+                        isImporting = false
+                    }
+                )
+                .ignoresSafeArea()
             }
             .task {
                 do {
